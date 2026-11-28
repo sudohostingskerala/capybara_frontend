@@ -42,7 +42,30 @@ export default function OrderDetails() {
       .finally(() => setLoading(false));
   }, [id, guestMode, guestAccess?.token, guestAccess?.orderId, isGuestRoute]);
 
-  
+  // debug
+    const [productIds, setProductIds] = useState({});
+
+  // find each product's ID from its name
+  useEffect(() => {
+    if (guestMode || order?.status !== 'DELIVERED') return;
+    let active = true;
+    const names = [...new Set(order.items?.map((item) => item.product_name))];
+
+    Promise.all(
+      names.map(async (name) => {
+        const res = await getProducts({ search: name, page_size: 100 });
+        const matches = (res.results || res || []).filter((p) => p.name === name);
+        return [name, matches.length === 1 ? matches[0].id : null];
+      }),
+    )
+      .then((entries) => active && setProductIds(Object.fromEntries(entries)))
+      .catch((err) => console.error('Product lookup failed', err));
+
+    return () => { active = false; };
+  }, [order, guestMode]);
+  console.log('REVIEW', { productId, isAuthenticated, loading });
+  // end
+
   if (loading) return <Spinner />;
 
   if (!order) return (
@@ -123,12 +146,12 @@ export default function OrderDetails() {
       <span className={styles['item-price']}>₹{parseFloat(item.subtotal).toLocaleString()}</span>
     </div>
 
-    {/* one review box per product, even if ordered in two sizes */}
+        {/* one review box per product, even if ordered in two sizes */}
     {!guestMode &&
       order.status === 'DELIVERED' &&
-      item.product_id &&
-      order.items.findIndex((x) => x.product_id === item.product_id) === i && (
-        <OrderItemReview productId={item.product_id} />
+      productIds[item.product_name] &&
+      order.items.findIndex((x) => x.product_name === item.product_name) === i && (
+        <OrderItemReview productId={productIds[item.product_name]} />
       )}
   </div>
 ))}
