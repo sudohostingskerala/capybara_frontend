@@ -1,743 +1,191 @@
-/* =========================================================
-   ACCOUNT PAGE
-========================================================= */
-
+/* ===== Capybara account page: blush & cocoa theme ===== */
 .account-page {
+  --cocoa: #6b3a2c;
+  --ink: #3f241c;
+  --soft: #80665e;
+  --blush: #fff0f3;
+  --line: #f4d5db;
   width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
+  max-width: 1200px;
+  margin-inline: auto;
   padding: 24px;
+  box-sizing: border-box;
+  color: var(--ink);
+  font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
 }
+.account-page button { font-family: inherit; }
 
+.account-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; width: 100%; min-width: 0; }
+.account-content { width: 100%; min-width: 0; }
 
-/* =========================================================
-   ACCOUNT LAYOUT
-========================================================= */
-
-.account-layout {
-  display: grid;
-
-  grid-template-columns:
-    240px minmax(0, 1fr);
-
-  gap: 28px;
-
-  width: 100%;
-
-  min-width: 0;
-}
-
-
-/* =========================================================
-   ACCOUNT SIDEBAR
-========================================================= */
-
+/* Sidebar */
 .account-sidebar {
-  background:
-    var(--bg-card);
-
-  border:
-    1px solid
-    var(--border-light);
-
-  border-radius:
-    var(--radius-md);
-
-  padding: 24px;
-
+  min-width: 0;
   height: fit-content;
-
+  position: sticky;
+  top: 20px;
   box-sizing: border-box;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 6px 20px rgba(107, 58, 44, 0.06);
 }
-
-
-/* =========================================================
-   ACCOUNT PROFILE
-========================================================= */
-
 .account-profile {
   display: flex;
-
-  align-items: center;
-
-  gap: 12px;
-
-  padding-bottom: 20px;
-
-  border-bottom:
-    1px solid
-    var(--border-light);
-
-  margin-bottom: 16px;
-}
-
-
-.account-avatar {
-  width: 48px;
-
-  height: 48px;
-
-  border-radius: 50%;
-
-  background:
-    var(--accent);
-
-  color: #fff;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  font-size: 1.2rem;
-
-  font-weight: 700;
-
-  flex-shrink: 0;
-}
-
-
-.account-profile strong {
-  display: block;
-
-  font-size: 0.9rem;
-}
-
-
-.account-profile p {
-  font-size: 0.78rem;
-
-  color:
-    var(--text-muted);
-}
-
-
-/* =========================================================
-   ACCOUNT NAVIGATION
-========================================================= */
-
-.account-nav {
-  display: flex;
-
   flex-direction: column;
-
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 20px 10px;
+  text-align: center;
+  background: linear-gradient(135deg, #fff0f3, #f3ecfc);
+  border-radius: 18px;
 }
+.account-profile > div:last-child { min-width: 0; max-width: 100%; }
+.account-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cocoa);
+  border: 4px solid #fff;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.account-profile strong { display: block; font-size: 1.05rem; color: var(--cocoa); overflow-wrap: anywhere; }
+.account-profile p { font-size: 0.78rem; font-weight: 600; color: var(--soft); overflow-wrap: anywhere; }
 
-
+.account-nav { display: flex; flex-direction: column; gap: 6px; }
 .account-nav-item {
   display: flex;
-
   align-items: center;
-
   gap: 12px;
-
-  padding:
-    10px 12px;
-
-  border-radius:
-    var(--radius-sm);
-
-  font-size: 0.875rem;
-
-  color:
-    var(--text-secondary);
-
-  transition:
-    all var(--transition);
-
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 16px;
   background: none;
-
-  width: 100%;
-
+  border: 0;
+  border-radius: 100px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
   text-align: left;
-
-  box-sizing: border-box;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
 }
+.account-nav-item:hover { background: var(--blush); color: var(--cocoa); }
+.account-nav-item.active,
+.account-nav-item.active:hover { background: var(--cocoa); color: #fff; }
+.account-nav-item.logout { margin-top: 8px; color: #b3261e; background: #fff6f6; }
+.account-nav-item.logout:hover { background: #ffe8e8; }
 
-
-.account-nav-item:hover {
-  background:
-    var(--bg-secondary);
-
-  color:
-    var(--primary);
-}
-
-
-.account-nav-item.active {
-  background:
-    var(--accent);
-
-  color: #fff;
-
-  font-weight: 600;
-}
-
-
-.account-nav-item.logout {
-  color:
-    var(--error);
-
-  margin-top: 8px;
-
-  padding-top: 12px;
-
-  border-top:
-    1px solid
-    var(--border-light);
-}
-
-
-.account-nav-item.logout:hover {
-  background:
-    #ffebee;
-}
-
-
-/* =========================================================
-   ACCOUNT CONTENT
-========================================================= */
-
-.account-content {
-  width: 100%;
-
-  min-width: 0;
-
-  box-sizing: border-box;
-}
-
-
-/* =========================================================
-   ACCOUNT STATS
-========================================================= */
-
-.account-stats {
-  display: grid;
-
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-
-  gap: 16px;
-
-  margin-bottom: 28px;
-
-  width: 100%;
-
-  min-width: 0;
-}
-
-
+/* Stat cards */
+.account-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
 .stat-card {
-  background:
-    var(--bg-secondary);
-
-  border-radius:
-    var(--radius-md);
-
-  padding: 20px;
-
   display: flex;
-
   flex-direction: column;
-
-  gap: 8px;
-
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
-
   box-sizing: border-box;
+  padding: 20px;
+  background: #fff0f3;
+  border: 1px solid #f8d3dc;
+  border-radius: 22px;
 }
-
-
-.stat-icon {
-  font-size: 1.5rem;
-}
-
-
-.stat-card h3 {
-  font-size: 0.875rem;
-
-  font-weight: 600;
-
-  color:
-    var(--text-secondary);
-}
-
-
-.stat-num {
-  font-size: 2rem;
-
-  font-weight: 800;
-
-  color:
-    var(--accent);
-}
-
-
+.stat-card:nth-child(2) { background: #f4eefd; border-color: #e2d8f6; }
+.stat-card:nth-child(3) { background: #eff9f0; border-color: #d6ecd9; }
+.stat-icon { display: grid; place-items: center; width: 46px; height: 46px; background: #fff; border-radius: 14px; font-size: 1.35rem; }
+.stat-card h3 { font-size: 0.85rem; font-weight: 700; color: var(--soft); }
+.stat-num { font-size: 2.2rem; line-height: 1.1; font-weight: 700; color: var(--cocoa); }
 .stat-link {
-  font-size: 0.8rem;
-
-  color:
-    var(--accent);
-
-  font-weight: 500;
-
-  text-decoration: underline;
+  margin-top: auto;
+  padding: 6px 14px;
+  background: #fff;
+  border-radius: 100px;
+  color: var(--cocoa);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
 }
+.stat-link:hover { background: var(--cocoa); color: #fff; }
 
-
-/* =========================================================
-   ACCOUNT SECTIONS
-========================================================= */
-
+/* Recent orders */
 .account-section {
   width: 100%;
-
   min-width: 0;
-
   box-sizing: border-box;
-
-  background:
-    var(--bg-card);
-
-  border:
-    1px solid
-    var(--border-light);
-
-  border-radius:
-    var(--radius-md);
-
-  padding: 24px;
-
   margin-bottom: 20px;
-
-  overflow: hidden;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(107, 58, 44, 0.06);
 }
-
-
-/* =========================================================
-   RECENT ORDERS
-========================================================= */
+.section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.section-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--cocoa); }
+.view-all { padding: 6px 14px; background: var(--blush); border-radius: 100px; color: var(--cocoa); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 
 .recent-order-row {
+  --accent: #6b3a2c;
+  --text-muted: #80665e;
   display: flex;
-
   align-items: center;
-
-  gap: 16px;
-
-  padding: 14px;
-
-  border:
-    1px solid
-    var(--border-light);
-
-  border-radius:
-    var(--radius-sm);
-
+  gap: 14px;
+  min-width: 0;
+  box-sizing: border-box;
   margin-bottom: 10px;
-
-  box-sizing: border-box;
+  padding: 14px;
+  background: #fffafa;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  transition: box-shadow 0.2s;
 }
+.recent-order-row:last-child { margin-bottom: 0; }
+.recent-order-row:hover { box-shadow: 0 6px 16px rgba(107, 58, 44, 0.1); }
+.recent-order-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.recent-order-row > span:last-child { flex-shrink: 0; border-radius: 100px; padding: 5px 12px; font-weight: 700; }
+.order-icon { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; background: var(--blush); border-radius: 14px; font-size: 1.35rem; }
 
+/* You may also like */
+.related-section { margin-top: 36px; }
+.related-section h2 { margin-bottom: 18px; color: var(--cocoa); }
+.related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 
-.order-icon {
-  font-size: 1.5rem;
-
-  flex-shrink: 0;
+/* Responsive */
+@media (max-width: 1100px) {
+  .related-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 }
-
-
-.recent-order-row > div {
-  flex: 1;
-
-  min-width: 0;
-}
-
-
-/* =========================================================
-   TOP PICKS
-   HORIZONTAL SCROLL
-========================================================= */
-
-.top-picks-scroll {
-  display: flex;
-
-  flex-direction: row;
-
-  flex-wrap: nowrap;
-
-  align-items: stretch;
-
-  gap: 16px;
-
-  width: 100%;
-
-  min-width: 0;
-
-  max-width: 100%;
-
-  overflow-x: auto;
-
-  overflow-y: hidden;
-
-  padding:
-    4px 2px 12px;
-
-  box-sizing: border-box;
-
-  scroll-behavior: smooth;
-
-  scrollbar-width: none;
-
-  -ms-overflow-style: none;
-
-  -webkit-overflow-scrolling: touch;
-}
-
-
-/* Chrome / Edge / Safari */
-
-.top-picks-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-
-/* =========================================================
-   TOP PICK ITEM
-========================================================= */
-
-.top-pick-item {
-  flex:
-    0 0 220px;
-
-  width: 220px;
-
-  min-width: 220px;
-
-  max-width: 220px;
-
-  box-sizing: border-box;
-}
-
-
-/* =========================================================
-   TABLET
-========================================================= */
 
 @media (max-width: 900px) {
-
-  .account-page {
-    width: 100%;
-
-    max-width: 100%;
-
-    padding: 20px;
-
-    box-sizing: border-box;
-  }
-
-
-  .account-layout {
-    display: grid;
-
-    grid-template-columns: 1fr;
-
-    gap: 20px;
-
-    width: 100%;
-
-    min-width: 0;
-  }
-
-
-  .account-sidebar {
-    width: 100%;
-
-    box-sizing: border-box;
-  }
-
-
-  .account-content {
-    width: 100%;
-
-    min-width: 0;
-
-    box-sizing: border-box;
-  }
-
-
-  .account-stats {
-    grid-template-columns:
-      repeat(3, minmax(0, 1fr));
-
-    width: 100%;
-  }
-
-
-  .account-section {
-    width: 100%;
-
-    min-width: 0;
-
-    box-sizing: border-box;
-  }
-
-
-  .top-picks-scroll {
-    width: 100%;
-
-    max-width: 100%;
-  }
-
-
-  .top-pick-item {
-    flex:
-      0 0 210px;
-
-    width: 210px;
-
-    min-width: 210px;
-
-    max-width: 210px;
-  }
-
+  .account-page { padding: 18px; }
+  .account-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .account-sidebar { position: static; padding: 14px; }
+  .account-profile { flex-direction: row; text-align: left; padding: 14px; }
+  .account-avatar { width: 52px; height: 52px; font-size: 1.2rem; }
+  /* menu becomes a swipeable row of pills */
+  .account-nav { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 2px; scrollbar-width: none; }
+  .account-nav::-webkit-scrollbar { display: none; }
+  .account-nav-item { width: auto; flex: 0 0 auto; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); white-space: nowrap; }
+  .account-nav-item.logout { margin-top: 0; }
 }
 
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 480px) {
-
-  .account-page {
-    width: 100%;
-
-    max-width: 100%;
-
-    padding: 12px;
-
-    box-sizing: border-box;
-  }
-
-
-  .account-layout {
-    display: grid;
-
-    grid-template-columns: 1fr;
-
-    gap: 16px;
-
-    width: 100%;
-
-    min-width: 0;
-  }
-
-
-  .account-sidebar {
-    width: 100%;
-
-    padding: 16px;
-
-    box-sizing: border-box;
-  }
-
-
-  .account-content {
-    width: 100%;
-
-    min-width: 0;
-
-    box-sizing: border-box;
-  }
-
-
-  /* -------------------------------------------------------
-     STATS
-  ------------------------------------------------------- */
-
-  .account-stats {
-    width: 100%;
-
-    grid-template-columns: 1fr;
-
-    gap: 12px;
-
-    margin-bottom: 20px;
-  }
-
-
-  .stat-card {
-    width: 100%;
-
-    min-width: 0;
-
-    padding: 18px;
-
-    box-sizing: border-box;
-  }
-
-
-  /* -------------------------------------------------------
-     ACCOUNT SECTIONS
-  ------------------------------------------------------- */
-
-  .account-section {
-    width: 100%;
-
-    min-width: 0;
-
-    padding: 16px;
-
-    margin-bottom: 16px;
-
-    box-sizing: border-box;
-
-    overflow: hidden;
-  }
-
-
-  /* -------------------------------------------------------
-     TOP PICKS
-  ------------------------------------------------------- */
-
-  .top-picks-scroll {
-    display: flex;
-
-    flex-direction: row;
-
-    flex-wrap: nowrap;
-
-    gap: 12px;
-
-    width: calc(100% + 4px);
-
-    max-width: none;
-
-    margin: 0 -2px;
-
-    padding:
-      4px 2px 10px;
-
-    overflow-x: auto;
-
-    overflow-y: hidden;
-
-    scrollbar-width: none;
-
-    -ms-overflow-style: none;
-
-    -webkit-overflow-scrolling: touch;
-  }
-
-
-  .top-picks-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-
-  .top-pick-item {
-    flex:
-      0 0 165px;
-
-    width: 165px;
-
-    min-width: 165px;
-
-    max-width: 165px;
-  }
-
-
-  /* -------------------------------------------------------
-     RECENT ORDERS
-  ------------------------------------------------------- */
-
-  .recent-order-row {
-    width: 100%;
-
-    min-width: 0;
-
-    gap: 12px;
-
-    padding: 12px;
-  }
-
-}
-
-
-/* =========================================================
-   VERY SMALL MOBILE
-========================================================= */
-
-@media (max-width: 360px) {
-
-  .account-page {
-    padding: 10px;
-  }
-
-
-  .account-sidebar {
-    padding: 14px;
-  }
-
-
-  .account-section {
-    padding: 14px;
-  }
-
-
-  .top-pick-item {
-    flex:
-      0 0 155px;
-
-    width: 155px;
-
-    min-width: 155px;
-
-    max-width: 155px;
-  }
-
-}
-
-/* =========================================================
-   Top picks
-========================================================= */
-
-.related-section {
-  margin-top: 48px;
-}
-
-.related-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-
-/* Tablet */
-@media (max-width: 900px) {
-  .related-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-}
-
-
-/* Mobile */
 @media (max-width: 600px) {
-  .related-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-}
-
-
-/* Small mobile */
-@media (max-width: 380px) {
-  .related-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+  .account-page { padding: 12px; }
+  .account-stats { gap: 8px; }
+  .stat-card { align-items: center; text-align: center; padding: 12px 8px; gap: 6px; border-radius: 16px; }
+  .stat-icon { width: 36px; height: 36px; font-size: 1.05rem; }
+  .stat-card h3 { font-size: 0.72rem; }
+  .stat-num { font-size: 1.6rem; }
+  .stat-link { padding: 5px 8px; font-size: 0.66rem; }
+  .account-section { padding: 16px; }
+  .recent-order-row { gap: 10px; padding: 12px; }
+  .order-icon { width: 36px; height: 36px; font-size: 1.05rem; }
+  .recent-order-row > span:last-child { font-size: 0.65rem; padding: 4px 8px; }
+  .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
