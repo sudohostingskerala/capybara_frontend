@@ -63,7 +63,7 @@ export default function OrderDetails() {
 
     return () => { active = false; };
   }, [order, guestMode]);
-  console.log('REVIEW', { productId, isAuthenticated, loading });
+  console.log('REVIEW', { productIds, isAuthenticated, loading });
   // end
 
   if (loading) return <Spinner />;
