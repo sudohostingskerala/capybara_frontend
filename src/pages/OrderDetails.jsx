@@ -42,33 +42,7 @@ export default function OrderDetails() {
       .finally(() => setLoading(false));
   }, [id, guestMode, guestAccess?.token, guestAccess?.orderId, isGuestRoute]);
 
-  // debug
-  const [productIds, setProductIds] = useState({});
-
-  // find each product's ID from its name
-  useEffect(() => {
-    if (guestMode || order?.status !== 'DELIVERED') return;
-    let active = true;
-    const names = [...new Set(order.items?.map((item) => item.product_name))];
-
-    Promise.all(
-      names.map(async (name) => {
-        const res = await getProducts({ search: name, page_size: 100 });
-        const matches = (res.results || res || []).filter((p) => p.name === name);
-        return [name, matches.length === 1 ? matches[0].id : null];
-      }),
-    )
-      .then((entries) => {
-        const found = Object.fromEntries(entries);
-        console.log('DEBUG', { items: order.items, found });
-        if (active) setProductIds(found);
-      })
-      .catch((err) => console.error('Product lookup failed', err));
-
-    return () => { active = false; };
-  }, [order, guestMode]);
-
-  //end
+  
   if (loading) return <Spinner />;
 
   if (!order) return (
