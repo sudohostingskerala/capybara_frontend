@@ -41,6 +41,13 @@ export default function OrderDetails() {
       .finally(() => setLoading(false));
   }, [id, guestMode, guestAccess?.token, guestAccess?.orderId, isGuestRoute]);
 
+  // debug
+  console.log('DEBUG', {
+  status: order?.status,
+  guestMode,
+  items: order?.items,
+  productIds,
+});
   if (loading) return <Spinner />;
 
   if (!order) return (
