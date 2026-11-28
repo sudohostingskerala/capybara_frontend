@@ -1,5 +1,5 @@
 export const canDownloadInvoice = (order) => (
-  order?.payment_status === 'PAID'
+  order?.payment_status === 'PAID'||'PENDING'
   && order?.status !== 'CANCELLED'
   && order?.invoice_pdf_status === 'READY'
 );
