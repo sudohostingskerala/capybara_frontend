@@ -138,15 +138,6 @@ export default function OrderDetails() {
                 <span className={styles['item-price']}>₹{parseFloat(item.subtotal).toLocaleString()}</span>
               </div>
             ))} */}
-            //debug
-                {/* one review box per product, even if ordered in two sizes */}
-    {!guestMode &&
-      order.status === 'DELIVERED' &&
-      productIds[item.product_name] &&
-      order.items.findIndex((x) => x.product_name === item.product_name) === i && (
-        <OrderItemReview productId={productIds[item.product_name]} />
-      )}
-      //end
             {order.items?.map((item, i) => (
   <div key={i}>
     <div className={styles['item-row']}>
