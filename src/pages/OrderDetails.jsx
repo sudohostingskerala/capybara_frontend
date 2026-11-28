@@ -9,6 +9,7 @@ import Return from '../components/Return';
 import styles from './OrderDetails.module.css';
 import InvoiceDownloadButton from '../components/InvoiceDownloadButton';
 import OrderItemReview from '../components/OrderItemReview';
+import { getProducts } from '../services/productService';
 
 const TIMELINE = ['PENDING', 'CONFIRMED', 'PACKED', 'SHIPPED', 'DELIVERED'];
 const TIMELINE_LABELS = { PENDING: 'Order Placed', CONFIRMED: 'Confirmed', PACKED: 'Packed', SHIPPED: 'Shipped', DELIVERED: 'Delivered' };
@@ -42,12 +43,32 @@ export default function OrderDetails() {
   }, [id, guestMode, guestAccess?.token, guestAccess?.orderId, isGuestRoute]);
 
   // debug
-  console.log('DEBUG', {
-  status: order?.status,
-  guestMode,
-  items: order?.items,
-  productIds,
-});
+  const [productIds, setProductIds] = useState({});
+
+  // find each product's ID from its name
+  useEffect(() => {
+    if (guestMode || order?.status !== 'DELIVERED') return;
+    let active = true;
+    const names = [...new Set(order.items?.map((item) => item.product_name))];
+
+    Promise.all(
+      names.map(async (name) => {
+        const res = await getProducts({ search: name, page_size: 100 });
+        const matches = (res.results || res || []).filter((p) => p.name === name);
+        return [name, matches.length === 1 ? matches[0].id : null];
+      }),
+    )
+      .then((entries) => {
+        const found = Object.fromEntries(entries);
+        console.log('DEBUG', { items: order.items, found });
+        if (active) setProductIds(found);
+      })
+      .catch((err) => console.error('Product lookup failed', err));
+
+    return () => { active = false; };
+  }, [order, guestMode]);
+
+  //end
   if (loading) return <Spinner />;
 
   if (!order) return (
@@ -117,6 +138,15 @@ export default function OrderDetails() {
                 <span className={styles['item-price']}>₹{parseFloat(item.subtotal).toLocaleString()}</span>
               </div>
             ))} */}
+            //debug
+                {/* one review box per product, even if ordered in two sizes */}
+    {!guestMode &&
+      order.status === 'DELIVERED' &&
+      productIds[item.product_name] &&
+      order.items.findIndex((x) => x.product_name === item.product_name) === i && (
+        <OrderItemReview productId={productIds[item.product_name]} />
+      )}
+      //end
             {order.items?.map((item, i) => (
   <div key={i}>
     <div className={styles['item-row']}>
