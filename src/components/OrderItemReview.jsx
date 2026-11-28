@@ -21,7 +21,7 @@ export default function OrderItemReview({ productId }) {
   const loadMyReview = async () => {
     const res = await getProductReviews(productId);
     const list = res.results || res || [];
-    setMyReview(list.find((r) => r.user === user?.name) || null);
+    setMyReview(list.find((r) => r.user === user?.username) || null);
   };
 
   useEffect(() => {
