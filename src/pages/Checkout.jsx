@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import { clearGuestCartToken } from "../services/guestCartToken";
 import styles from "./Checkout.module.css";
 import { isCompleteOrderSummary, sameOrderSummary, verifyUpdatedOrderSummary, paymentAmountMatchesSummary, acquireSubmissionLock, checkoutErrorMessage, checkoutReviewPath } from "../utils/checkoutOrder";
+import { buildCheckoutDraft, createCheckoutOrderOnConfirmation } from "../utils/checkoutDraft";
 
 const inr = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(Number(value || 0));
 
@@ -44,6 +45,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(!guestCheckout && !location.state?.reviewOrder);
   const [placing, setPlacing] = useState(false);
   const [reviewOrder, setReviewOrder] = useState(location.state?.reviewOrder || null);
+  const [reviewDraft, setReviewDraft] = useState(location.state?.reviewDraft || null);
   const [reviewGuestToken, setReviewGuestToken] = useState(location.state?.reviewGuestToken || null);
   const [paymentStarting, setPaymentStarting] = useState(false);
   const [editingReviewAddress, setEditingReviewAddress] = useState(false);
@@ -69,7 +71,7 @@ export default function Checkout() {
     pincode: "",
     address_type: "HOME",
   });
-  const [guestDetails, setGuestDetails] = useState({
+  const [guestDetails, setGuestDetails] = useState(location.state?.guestDetails || {
     full_name: "", email: "", phone_number: "", house_name: "", street: "",
     landmark: "", city: "", district: "", state: "", pincode: "",
   });
@@ -91,7 +93,7 @@ export default function Checkout() {
         const list = data.results || data || [];
         setAddresses(list);
         const def = list.find((a) => a.is_default) || list[0];
-        if (def) setSelectedAddr(def.id);
+        if (def) setSelectedAddr(location.state?.addressId || def.id);
       })
       .catch(() => setAddresses([]))
       .finally(() => setLoading(false));
@@ -116,51 +118,73 @@ export default function Checkout() {
       return;
     }
     if (placing || reviewOrder || !acquireSubmissionLock(orderCreationLock)) return;
-    setPlacing(true);
-    try {
-      let order;
-      if (buyNowData) {
-        order = await buyNow(
-          selectedAddr,
-          buyNowData.variantId,
-          buyNowData.quantity,
-        );
-      } else {
-        order = await createOrder(selectedAddr);
-      }
-      const persistedOrder = await getOrderDetail(order.id);
-      if (!isCompleteOrderSummary(persistedOrder)) throw new Error("The server did not return a complete order summary. Please retry.");
-      setReviewOrder(persistedOrder);
-      setReviewGuestToken(null);
-      navigate(checkoutReviewPath(false), {
-        state: { reviewOrder: persistedOrder, buyNow: Boolean(buyNowData), ...(buyNowData || {}) },
-      });
-    } catch (err) {
-      const msg = err.response?.data?.detail || "Failed to prepare order review";
-      toast.error(msg);
-    } finally {
+    const address = addresses.find((item) => item.id === selectedAddr);
+    if (!address) {
       orderCreationLock.current = false;
-      setPlacing(false);
+      toast.error("Please select a shipping address");
+      return;
     }
+    const items = buyNowData ? [{
+      id: `buy-now-${buyNowData.variantId}`,
+      product_name: buyNowData.productName,
+      color: buyNowData.color,
+      size: buyNowData.size,
+      quantity: buyNowData.quantity,
+      unit_price: buyNowData.price,
+      subtotal: Number(buyNowData.price) * Number(buyNowData.quantity),
+      image: buyNowData.image,
+    }] : cartItems;
+    const draft = buildCheckoutDraft(items, address);
+    setReviewDraft(draft);
+    navigate(checkoutReviewPath(false), {
+      state: { reviewDraft: draft, addressId: selectedAddr, buyNow: Boolean(buyNowData), ...(buyNowData || {}) },
+    });
+    orderCreationLock.current = false;
   };
 
   const startPayment = async () => {
-    if (!reviewOrder || !acquireSubmissionLock(paymentLock)) return;
+    if ((!reviewOrder && !reviewDraft) || !acquireSubmissionLock(paymentLock)) return;
+    let activeReviewOrder = reviewOrder;
+    let activeGuestToken = reviewGuestToken;
     setPaymentStarting(true);
     paymentSucceeded.current = false;
     cancellationLock.current = false;
     let razorpayOpened = false;
     try {
-      const latest = reviewGuestToken
-        ? await getGuestOrderStatus(reviewOrder.id, reviewGuestToken)
-        : await getOrderDetail(reviewOrder.id);
+      if (reviewDraft) {
+        setPaymentStarting(true);
+        const { summary: persistedOrder, guestToken } = await createCheckoutOrderOnConfirmation({
+          guestCheckout: guestCheckout || Boolean(reviewGuestToken),
+          buyNowData,
+          selectedAddr,
+          guestDetails,
+          actions: {
+            createGuestBuyNowOrder,
+            createGuestCartOrder,
+            saveGuestOrder,
+            getGuestOrderStatus,
+            buyNow,
+            createOrder,
+            getOrderDetail,
+          },
+        });
+        activeGuestToken = guestToken || reviewGuestToken;
+        if (guestToken) setReviewGuestToken(guestToken);
+        if (!isCompleteOrderSummary(persistedOrder)) throw new Error("The server did not return a complete order summary. Please retry.");
+        setReviewOrder(persistedOrder);
+        setReviewDraft(null);
+        activeReviewOrder = persistedOrder;
+      }
+      const latest = activeGuestToken
+        ? await getGuestOrderStatus(activeReviewOrder.id, activeGuestToken)
+        : await getOrderDetail(activeReviewOrder.id);
       if (!isCompleteOrderSummary(latest)) throw new Error("The latest persisted order summary could not be verified. Please retry.");
-      if (!sameOrderSummary(reviewOrder, latest)) {
+      if (!sameOrderSummary(activeReviewOrder, latest)) {
         setReviewOrder(latest);
         toast.error("Your order details changed. Review the updated total before paying.");
         return;
       }
-      const razorpayOrder = await createRazorpayOrder(reviewOrder.id, reviewGuestToken);
+      const razorpayOrder = await createRazorpayOrder(activeReviewOrder.id, activeGuestToken);
       if (!isCompleteOrderSummary(razorpayOrder.summary)) {
         toast.error("Payment service did not return the persisted order summary. Please retry after refreshing the review.");
         return;
@@ -185,17 +209,17 @@ export default function Checkout() {
         handler: async function (response) {
           try {
             paymentSucceeded.current = true;
-            await verifyRazorpayPayment(reviewOrder.id, reviewGuestToken
-              ? { ...response, guest_access_token: reviewGuestToken }
+            await verifyRazorpayPayment(activeReviewOrder.id, activeGuestToken
+              ? { ...response, guest_access_token: activeGuestToken }
               : response);
             clearCartLocal();
             fetchCart();
-            if (reviewGuestToken && guestCartCheckout) clearGuestCartToken();
-            if (reviewGuestToken) navigate("/guest-order-status", { state: { paymentSubmitted: true } });
-            else navigate("/order-success", { state: { order: reviewOrder } });
+            if (activeGuestToken && guestCartCheckout) clearGuestCartToken();
+            if (activeGuestToken) navigate("/guest-order-status", { state: { paymentSubmitted: true } });
+            else navigate("/order-success", { state: { order: activeReviewOrder } });
           } catch {
-            if (reviewGuestToken) navigate("/guest-order-status", { state: { paymentSubmitted: true } });
-            else navigate("/order-success", { state: { order: reviewOrder } });
+            if (activeGuestToken) navigate("/guest-order-status", { state: { paymentSubmitted: true } });
+            else navigate("/order-success", { state: { order: activeReviewOrder } });
           }
         },
         modal: {
@@ -203,7 +227,7 @@ export default function Checkout() {
             if (paymentSucceeded.current || cancellationLock.current) return;
             cancellationLock.current = true;
             try {
-              const result = await cancelRazorpayAttempt(reviewOrder.id, reviewGuestToken);
+              const result = await cancelRazorpayAttempt(activeReviewOrder.id, activeGuestToken);
               if (result.order) setReviewOrder(result.order);
               if (result.cancellation_confirmed) {
                 setPaymentNeedsVerification(false);
@@ -230,9 +254,9 @@ export default function Checkout() {
           },
         },
         prefill: {
-          name: reviewOrder.full_name || "",
-          email: reviewOrder.email || "",
-          contact: reviewOrder.phone_number || "",
+          name: activeReviewOrder.full_name || "",
+          email: activeReviewOrder.email || "",
+          contact: activeReviewOrder.phone_number || "",
         },
         theme: {
           color: "#3399cc",
@@ -299,22 +323,21 @@ export default function Checkout() {
     if (placing || reviewOrder || !acquireSubmissionLock(orderCreationLock)) return;
     setPlacing(true);
     try {
-      const order = buyNowData
-        ? await createGuestBuyNowOrder({
-            ...guestDetails,
-            product_variant: buyNowData.product_variant,
-            quantity: buyNowData.quantity,
-          })
-        : await createGuestCartOrder(guestDetails);
-      const token = order.guest_access_token;
-      if (!order.id || !token) throw new Error("Guest order credentials were not returned.");
-      saveGuestOrder(order.id, token);
-      const persistedOrder = await getGuestOrderStatus(order.id, token);
-      if (!isCompleteOrderSummary(persistedOrder)) throw new Error("The server did not return a complete order summary. Please retry.");
-      setReviewOrder(persistedOrder);
-      setReviewGuestToken(token);
+      const items = buyNowData ? [{
+        id: `buy-now-${buyNowData.product_variant}`,
+        product_name: buyNowData.productName,
+        color: buyNowData.color,
+        size: buyNowData.size,
+        quantity: buyNowData.quantity,
+        unit_price: buyNowData.price,
+        subtotal: Number(buyNowData.price) * Number(buyNowData.quantity),
+        image: buyNowData.image,
+      }] : cartItems;
+      const draft = buildCheckoutDraft(items, guestDetails);
+      setReviewDraft(draft);
+      setReviewGuestToken(null);
       navigate(checkoutReviewPath(true), {
-        state: { reviewOrder: persistedOrder, reviewGuestToken: token, ...(buyNowData || {}) },
+        state: { reviewDraft: draft, guestDetails, ...(buyNowData || {}) },
       });
     } catch (error) {
       toast.error(error.response?.data?.detail || error.message || "Unable to start checkout.");
@@ -330,16 +353,18 @@ export default function Checkout() {
     return <div className="container" style={{ padding: "48px 20px", textAlign: "center" }}>Returning to the shop…</div>;
   }
 
-  if (reviewOrder) {
-    const itemTaxes = reviewOrder.items || [];
+  if (location.pathname.endsWith("/review") && (reviewOrder || reviewDraft)) {
+    const displayedOrder = reviewOrder || reviewDraft;
+    const itemTaxes = displayedOrder.items || [];
     const cgst = itemTaxes.reduce((sum, item) => sum + Number(item.cgst_amount || 0), 0);
     const sgst = itemTaxes.reduce((sum, item) => sum + Number(item.sgst_amount || 0), 0);
     const igst = itemTaxes.reduce((sum, item) => sum + Number(item.igst_amount || 0), 0);
     return <main className={`${styles["checkout-page"]} container`}>
       <h1>Review Order &amp; Confirm</h1>
+      {!reviewOrder && <p>Final taxes and total are confirmed when you continue to payment.</p>}
       {paymentMessage && <p role="status">{paymentMessage}</p>}
       {paymentNeedsVerification && <p role="status">Do not retry payment until the order status is confirmed.</p>}
-      {reviewOrder.status === "CANCELLED" && !paymentMessage && <p role="status">This order was cancelled. Start checkout again to create a new order.</p>}
+      {reviewOrder?.status === "CANCELLED" && !paymentMessage && <p role="status">This order was cancelled. Start checkout again to create a new order.</p>}
       <div className={styles["review-layout"]}>
         <section className={styles["checkout-form"]}>
           <h2>Items</h2>
@@ -359,18 +384,17 @@ export default function Checkout() {
         <p>{item.size} · {item.color} · Qty {item.quantity}</p>
 
         <p>
-          ₹{item.unit_price} each · Taxable value {inr(item.taxable_value)}
-          · GST {(Number(item.gst_rate) * 100).toFixed(0)}%
+          ₹{item.unit_price} each · {reviewOrder ? `Taxable value ${inr(item.taxable_value)} · GST ${(Number(item.gst_rate) * 100).toFixed(0)}%` : "Item total shown before final taxes"}
         </p>
       </div>
     </div>
 
-    <span>{inr(item.taxable_value)}</span>
+    <span>{inr(reviewOrder ? item.taxable_value : item.subtotal)}</span>
   </article>
 ))}
           <h2>Delivery address</h2>
-          <p>{reviewOrder.full_name}<br />{reviewOrder.house_name}{reviewOrder.street ? `, ${reviewOrder.street}` : ""}<br />{reviewOrder.city}, {reviewOrder.district}, {reviewOrder.state} — {reviewOrder.pincode}<br />{reviewOrder.phone_number}</p>
-          {!editingReviewAddress ? <button type="button" className="btn-secondary" onClick={beginAddressEdit} disabled={paymentStarting}>Edit address</button> : <form className={styles["address-edit-form"]} onSubmit={submitAddressUpdate}>
+          <p>{displayedOrder.full_name}<br />{displayedOrder.house_name}{displayedOrder.street ? `, ${displayedOrder.street}` : ""}<br />{displayedOrder.city}, {displayedOrder.district}, {displayedOrder.state} — {displayedOrder.pincode}<br />{displayedOrder.phone_number}</p>
+          {reviewOrder && (!editingReviewAddress ? <button type="button" className="btn-secondary" onClick={beginAddressEdit} disabled={paymentStarting}>Edit address</button> : <form className={styles["address-edit-form"]} onSubmit={submitAddressUpdate}>
             <h3>Edit delivery address</h3>
             {reviewGuestToken ? <>
               {[["full_name", "Full name"], ["email", "Email"], ["phone_number", "Phone"], ["house_name", "House / Building"], ["street", "Street"], ["landmark", "Landmark"], ["city", "City"], ["district", "District"], ["state", "State"], ["pincode", "PIN code"]].map(([field, label]) => <div className="form-group" key={field}>
@@ -390,20 +414,22 @@ export default function Checkout() {
             </>}
             <button className={`btn-accent ${styles["checkout-continue"]}`} disabled={updatingAddress}>{updatingAddress ? "Recalculating order…" : "Save address & refresh totals"}</button>
             <button type="button" className={`btn-secondary ${styles["checkout-continue"]}`} onClick={() => setEditingReviewAddress(false)} disabled={updatingAddress}>Cancel</button>
-          </form>}
+          </form>)}
         </section>
         <aside className={styles["checkout-summary"]}>
           <h2>Payment summary</h2>
-          <SummaryRow label="Taxable value" value={inr(reviewOrder.subtotal)} />
-          {Number(reviewOrder.discount) > 0 && <SummaryRow label="Discount" value={`−${inr(reviewOrder.discount)}`} />}
-          <SummaryRow label="Shipping" value={inr(reviewOrder.shipping_charge)} />
-          <SummaryRow label="CGST" value={inr(cgst)} />
-          <SummaryRow label="SGST" value={inr(sgst)} />
-          <SummaryRow label="IGST" value={inr(igst)} />
-          <SummaryRow label="GST total" value={inr(reviewOrder.gst_total)} />
-          <SummaryRow label="Final payable" value={inr(reviewOrder.total_amount)} strong />
-          <button className={`btn-accent ${styles["checkout-continue"]}`} onClick={startPayment} disabled={paymentStarting || paymentNeedsVerification || reviewOrder.status === "CANCELLED"}>
-            {paymentStarting ? "Checking order…" : `Confirm & Pay ${inr(reviewOrder.total_amount)}`}
+          <SummaryRow label={reviewOrder ? "Taxable value" : "Items subtotal"} value={inr(displayedOrder.subtotal)} />
+          {Number(displayedOrder.discount) > 0 && <SummaryRow label="Discount" value={`−${inr(displayedOrder.discount)}`} />}
+          <SummaryRow label="Shipping" value={inr(displayedOrder.shipping_charge)} />
+          {reviewOrder ? <>
+            <SummaryRow label="CGST" value={inr(cgst)} />
+            <SummaryRow label="SGST" value={inr(sgst)} />
+            <SummaryRow label="IGST" value={inr(igst)} />
+            <SummaryRow label="GST total" value={inr(displayedOrder.gst_total)} />
+            <SummaryRow label="Final payable" value={inr(displayedOrder.total_amount)} strong />
+          </> : <p>Tax and final payable are confirmed when you continue to payment.</p>}
+          <button className={`btn-accent ${styles["checkout-continue"]}`} onClick={startPayment} disabled={paymentStarting || paymentNeedsVerification || reviewOrder?.status === "CANCELLED"}>
+            {paymentStarting ? "Preparing payment…" : reviewOrder ? `Continue Payment ${inr(displayedOrder.total_amount)}` : "Continue Payment"}
           </button>
         </aside>
       </div>
