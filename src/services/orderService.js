@@ -39,22 +39,37 @@ export const updateOrderDeliveryAddress = async (orderId, address, guestToken) =
 
 export const refreshOrderSummary = getOrderDetail;
 
-export const createOrder = async (address_id) => {
-  const { data } = await api.post('/orders/create/', { address_id });
+export const createOrder = async (address_id, coupon_code = '') => {
+  const { data } = await api.post('/orders/create/', { address_id, coupon_code });
   return data;
 };
 
-export const buyNow = async (address_id, product_variant, quantity) => {
+export const buyNow = async (address_id, product_variant, quantity, coupon_code = '') => {
   const { data } = await api.post('/orders/buy-now/', {
     address_id,
     product_variant,
     quantity,
+    coupon_code,
   });
   return data;
 };
 
 export const createGuestBuyNowOrder = async (details) => {
   const { data } = await api.post('/orders/buy-now/', details, { skipUserAuth: true });
+  return data;
+};
+
+export const validateCoupon = async ({ code, product_variant, quantity, isAuthenticated }) => {
+  const payload = { code };
+  if (product_variant) {
+    payload.product_variant = product_variant;
+    payload.quantity = quantity;
+  }
+  const config = isAuthenticated ? {} : {
+    skipUserAuth: true,
+    ...(!product_variant ? { headers: getGuestCartRequestHeaders(getGuestCartToken()) } : {}),
+  };
+  const { data } = await api.post('/coupons/validate/', payload, config);
   return data;
 };
 

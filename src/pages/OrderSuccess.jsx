@@ -112,8 +112,9 @@ export default function OrderSuccess() {
             <h2>Price Details</h2>
             <div className="summary-row"><span>Subtotal</span><span>₹{parseFloat(paidOrder.subtotal).toLocaleString()}</span></div>
             <div className="summary-row"><span>Shipping</span><span style={{ color: 'var(--success)' }}>₹{parseFloat(paidOrder.shipping_charge).toLocaleString()}</span></div>
+            {paidOrder.coupon_name && <div className="summary-row"><span>Coupon Applied: {paidOrder.coupon_name}</span><span>{paidOrder.coupon_discount_percentage}%</span></div>}
             {parseFloat(paidOrder.discount) > 0 && (
-              <div className="summary-row"><span>Discount</span><span style={{ color: 'var(--success)' }}>-₹{parseFloat(paidOrder.discount).toLocaleString()}</span></div>
+              <div className="summary-row"><span>Discount{paidOrder.coupon_discount_percentage ? ` (${paidOrder.coupon_discount_percentage}%)` : ''}</span><span style={{ color: 'var(--success)' }}>-₹{parseFloat(paidOrder.discount).toLocaleString()}</span></div>
             )}
             <div className="summary-total"><span>Total</span><span>₹{parseFloat(paidOrder.total_amount).toLocaleString()}</span></div>
             <InvoiceDownloadButton order={paidOrder} />

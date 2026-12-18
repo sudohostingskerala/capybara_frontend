@@ -207,8 +207,9 @@ export default function OrderDetails() {
             <h3>Order Summary</h3>
             <div className={styles['summary-row']}><span>Subtotal</span><span>₹{parseFloat(order.subtotal).toLocaleString()}</span></div>
             <div className={styles['summary-row']}><span>Shipping</span><span>₹{parseFloat(order.shipping_charge).toLocaleString()}</span></div>
+            {order.coupon_name && <div className={styles['summary-row']}><span>Coupon Applied: {order.coupon_name}</span><span>{order.coupon_discount_percentage}%</span></div>}
             {parseFloat(order.discount) > 0 && (
-              <div className={styles['summary-row']}><span>Discount</span><span style={{ color: 'var(--success)' }}>-₹{parseFloat(order.discount).toLocaleString()}</span></div>
+              <div className={styles['summary-row']}><span>Discount{order.coupon_discount_percentage ? ` (${order.coupon_discount_percentage}%)` : ''}</span><span style={{ color: 'var(--success)' }}>-₹{parseFloat(order.discount).toLocaleString()}</span></div>
             )}
             <div className={styles['summary-total']}><span>Total Paid</span><span>₹{parseFloat(order.total_amount).toLocaleString()}</span></div>
           </div>

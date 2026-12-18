@@ -15,6 +15,7 @@ import {
   getOrderDetail,
   getGuestOrderStatus,
   updateOrderDeliveryAddress,
+  validateCoupon,
 } from "../services/orderService";
 import Spinner from "../components/Spinner";
 import toast from "react-hot-toast";
@@ -57,6 +58,9 @@ export default function Checkout() {
   const paymentSucceeded = useRef(false);
   const [paymentNeedsVerification, setPaymentNeedsVerification] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponBusy, setCouponBusy] = useState(false);
   const [reviewAddress, setReviewAddress] = useState(null);
   const [showNewAddr, setShowNewAddr] = useState(false);
   const [newAddr, setNewAddr] = useState({
@@ -142,6 +146,27 @@ export default function Checkout() {
     orderCreationLock.current = false;
   };
 
+  const handleApplyCoupon = async (event) => {
+    event.preventDefault();
+    if (!couponCode.trim() || couponBusy) return;
+    setCouponBusy(true);
+    try {
+      const coupon = await validateCoupon({
+        code: couponCode,
+        product_variant: buyNowData?.product_variant || buyNowData?.variantId,
+        quantity: buyNowData?.quantity,
+        isAuthenticated,
+      });
+      setAppliedCoupon(coupon);
+      toast.success("Coupon applied. Final discount will be confirmed by the server.");
+    } catch (error) {
+      setAppliedCoupon(null);
+      toast.error(error.response?.data?.message || error.response?.data?.detail || "Invalid coupon code.");
+    } finally {
+      setCouponBusy(false);
+    }
+  };
+
   const startPayment = async () => {
     if ((!reviewOrder && !reviewDraft) || !acquireSubmissionLock(paymentLock)) return;
     let activeReviewOrder = reviewOrder;
@@ -167,6 +192,7 @@ export default function Checkout() {
             createOrder,
             getOrderDetail,
           },
+          couponCode: appliedCoupon?.coupon_code || "",
         });
         activeGuestToken = guestToken || reviewGuestToken;
         if (guestToken) setReviewGuestToken(guestToken);
@@ -359,6 +385,7 @@ export default function Checkout() {
     const cgst = itemTaxes.reduce((sum, item) => sum + Number(item.cgst_amount || 0), 0);
     const sgst = itemTaxes.reduce((sum, item) => sum + Number(item.sgst_amount || 0), 0);
     const igst = itemTaxes.reduce((sum, item) => sum + Number(item.igst_amount || 0), 0);
+    const discountToShow = reviewOrder ? displayedOrder.discount : (appliedCoupon?.discount_amount || displayedOrder.discount);
     return <main className={`${styles["checkout-page"]} container`}>
       <h1>Review Order &amp; Confirm</h1>
       {!reviewOrder && <p>Final taxes and total are confirmed when you continue to payment.</p>}
@@ -418,8 +445,19 @@ export default function Checkout() {
         </section>
         <aside className={styles["checkout-summary"]}>
           <h2>Payment summary</h2>
+          {!reviewOrder && <form className={styles["coupon-form"]} onSubmit={handleApplyCoupon}>
+            <label htmlFor="checkout-coupon">Have a coupon?</label>
+            {appliedCoupon ? <div role="status" className={styles["coupon-applied"]}>
+              <span>Coupon Applied: {appliedCoupon.coupon_name} ({appliedCoupon.discount_percentage}%)</span>
+              <button type="button" className="btn-secondary" onClick={() => { setAppliedCoupon(null); setCouponCode(""); }}>Remove Coupon</button>
+            </div> : <div className={styles["coupon-controls"]}>
+              <input id="checkout-coupon" value={couponCode} onChange={(event) => setCouponCode(event.target.value)} placeholder="Enter coupon code" autoComplete="off" />
+              <button type="submit" className="btn-secondary" disabled={couponBusy || !couponCode.trim()}>{couponBusy ? "Checking…" : "Apply Coupon"}</button>
+            </div>}
+          </form>}
+          {reviewOrder?.coupon_name && <SummaryRow label={`Coupon Applied: ${reviewOrder.coupon_name} (${reviewOrder.coupon_discount_percentage}%)`} value="" />}
           <SummaryRow label={reviewOrder ? "Taxable value" : "Items subtotal"} value={inr(displayedOrder.subtotal)} />
-          {Number(displayedOrder.discount) > 0 && <SummaryRow label="Discount" value={`−${inr(displayedOrder.discount)}`} />}
+          {Number(discountToShow) > 0 && <SummaryRow label={`Discount${displayedOrder.coupon_discount_percentage || appliedCoupon?.discount_percentage ? ` (${displayedOrder.coupon_discount_percentage || appliedCoupon?.discount_percentage}%)` : ""}`} value={`−${inr(discountToShow)}`} />}
           <SummaryRow label="Shipping" value={inr(displayedOrder.shipping_charge)} />
           {reviewOrder ? <>
             <SummaryRow label="CGST" value={inr(cgst)} />

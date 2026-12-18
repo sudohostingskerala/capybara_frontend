@@ -801,3 +801,8 @@
 .review-layout .review-item strong {
     display: block;
 }
+
+.coupon-form { display: grid; gap: 10px; margin: 16px 0; padding: 14px; border: 1px solid #eadfd8; border-radius: 10px; background: #fff; }
+.coupon-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.coupon-controls input { flex: 1 1 160px; min-width: 0; padding: 10px 12px; border: 1px solid #d9c9bf; border-radius: 6px; }
+.coupon-applied { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #30483a; }

@@ -20,6 +20,7 @@ export const createCheckoutOrderOnConfirmation = async ({
   buyNowData,
   selectedAddr,
   guestDetails,
+  couponCode = '',
   actions,
 }) => {
   let order;
@@ -30,15 +31,16 @@ export const createCheckoutOrderOnConfirmation = async ({
           ...guestDetails,
           product_variant: buyNowData.product_variant,
           quantity: buyNowData.quantity,
+          coupon_code: couponCode,
         })
-      : await actions.createGuestCartOrder(guestDetails);
+      : await actions.createGuestCartOrder({ ...guestDetails, coupon_code: couponCode });
     guestToken = order.guest_access_token;
     if (!order.id || !guestToken) throw new Error("Guest order credentials were not returned.");
     actions.saveGuestOrder(order.id, guestToken);
   } else {
     order = buyNowData
-      ? await actions.buyNow(selectedAddr, buyNowData.variantId, buyNowData.quantity)
-      : await actions.createOrder(selectedAddr);
+      ? await actions.buyNow(selectedAddr, buyNowData.variantId, buyNowData.quantity, couponCode)
+      : await actions.createOrder(selectedAddr, couponCode);
   }
 
   const summary = guestToken
