@@ -257,7 +257,7 @@ useEffect(() => {
             Shipping Charges
           </Link>
 
-          <Link to="">
+          <Link to="/ReturnExchange">
             Exchange &amp; Cancellation
           </Link>
 
@@ -269,7 +269,7 @@ useEffect(() => {
             FAQs
           </Link>
 
-          <Link to="">
+          <Link to="/BrandStory">
             Brand Story
           </Link>
 

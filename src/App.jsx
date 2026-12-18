@@ -20,7 +20,9 @@ import TrackOrder from './pages/TrackOrder';
 import AboutUs from "./pages/AboutUs";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import ContactUs from "./pages/ContactUs";
-import Reviews from "./pages/Reviews"
+import Reviews from "./pages/Reviews";
+import BrandStory from "./pages/BrandStory";
+import ReturnExchange from "./pages/ReturnExchange";
 
 import Account from './pages/Account';
 import OrderHistory from './pages/OrderHistory';
@@ -135,6 +137,24 @@ export default function App() {
   element={
     <Layout>
       <Reviews />
+    </Layout>
+  }
+/>
+
+<Route
+  path="/ReturnExchange"
+  element={
+    <Layout>
+      <ReturnExchange/>
+    </Layout>
+  }
+/>
+
+<Route
+  path="/BrandStory"
+  element={
+    <Layout>
+      <BrandStory/>
     </Layout>
   }
 />

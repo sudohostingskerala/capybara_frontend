@@ -1,0 +1,310 @@
+/* Brand story page: same layout as About Us, in the blush & cocoa theme.
+   Colours are variables on .page, so you can swap the palette in one place. */
+.page {
+  --cocoa: #6b3a2c;
+  --ink: #3f241c;
+  --soft: #80665e;
+  --rose: #e37f8d;
+  --blush: #fff0f3;
+  --line: #f4d5db;
+  width: 100%;
+  color: var(--ink);
+  background: var(--bg, #fff);
+  overflow: hidden;
+  font-family: "Quicksand", "Nunito", system-ui, sans-serif;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(250px, 31vw, 390px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(48px, 8vw, 94px) 24px;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.75), transparent 25%),
+    radial-gradient(circle at 85% 85%, rgba(255,255,255,.65), transparent 24%),
+    linear-gradient(120deg, #fff0f3, #f4ecfc);
+}
+
+.eyebrow,
+.sectionLabel {
+  display: inline-block;
+  color: var(--rose);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 850px;
+  margin: 14px 0 12px;
+  color: var(--cocoa);
+  font-size: clamp(2rem, 5vw, 3.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.heroText {
+  max-width: 600px;
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(.98rem, 1.7vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.heroDecoration {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  bottom: -80px;
+  color: rgba(227, 127, 141, .16);
+  font-family: Georgia, serif;
+  font-size: clamp(180px, 30vw, 360px);
+  line-height: 1;
+}
+
+.content {
+  width: min(1100px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 84px) 0;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(100px, 180px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 72px);
+  padding-bottom: clamp(48px, 7vw, 82px);
+}
+
+.introMark {
+  display: grid;
+  width: min(100%, 170px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--cocoa);
+  font-family: Georgia, serif;
+  font-size: clamp(4rem, 9vw, 7rem);
+  box-shadow: 0 16px 40px rgba(107, 58, 44, .08);
+}
+
+.intro h2,
+.valueCard h2 {
+  margin: 9px 0 18px;
+  color: var(--cocoa);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.intro p,
+.valueCard p {
+  margin: 0 0 14px;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+.thankYou {
+  padding-top: 5px;
+  color: var(--cocoa) !important;
+  font-weight: 700 !important;
+}
+
+.thankYou span {
+  color: var(--rose);
+  font-size: 1.2em;
+}
+
+/* What we believe */
+.beliefs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.beliefCard {
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(107, 58, 44, .06);
+}
+
+.beliefCard:nth-child(1) .beliefIcon { background: #fbd3db; }
+.beliefCard:nth-child(2) .beliefIcon { background: #e2d8f6; }
+.beliefCard:nth-child(3) .beliefIcon { background: #d6ecd9; }
+.beliefCard:nth-child(4) .beliefIcon { background: #fce8bf; }
+
+.beliefIcon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 14px;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 1.45rem;
+}
+
+.beliefCard h3 {
+  margin: 0 0 8px;
+  color: var(--cocoa);
+  font-size: 1.05rem;
+}
+
+.beliefCard p {
+  margin: 0;
+  color: var(--soft);
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.valueCard {
+  min-width: 0;
+  padding: clamp(25px, 4vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--blush);
+  box-shadow: 0 12px 34px rgba(107, 58, 44, .05);
+}
+
+.missionCard {
+  background: #fff;
+}
+
+.valueIcon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 24px;
+  place-items: center;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 1.55rem;
+}
+
+.missionCard .valueIcon {
+  background: var(--blush);
+}
+
+.valueCard h2 {
+  margin-bottom: 14px;
+}
+
+.missionList {
+  display: grid;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missionList li {
+  position: relative;
+  padding-left: 27px;
+  color: var(--soft);
+  font-size: .98rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.missionList li::before {
+  position: absolute;
+  top: .05em;
+  left: 0;
+  color: var(--rose);
+  content: "♥";
+}
+
+.closing {
+  margin-top: clamp(42px, 7vw, 76px);
+  padding: clamp(32px, 5vw, 54px) 24px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #fff0f3, #f4ecfc);
+  text-align: center;
+}
+
+.closing > span {
+  color: var(--rose);
+  font-size: 2rem;
+}
+
+.closing h2 {
+  margin: 10px 0;
+  color: var(--cocoa);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.closing p {
+  margin: 0 0 22px;
+  color: var(--soft);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.cta {
+  display: inline-block;
+  padding: 13px 30px;
+  border: 2px solid var(--cocoa);
+  border-radius: 100px;
+  background: var(--cocoa);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.cta:hover {
+  background: #fff;
+  color: var(--cocoa);
+}
+
+@media (max-width: 900px) {
+  .beliefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .content { width: min(100% - 32px, 560px); padding: 42px 0; }
+  .intro { grid-template-columns: 1fr; gap: 24px; }
+  .introMark { width: 104px; font-size: 4.2rem; }
+  .values { grid-template-columns: 1fr; gap: 16px; }
+  .valueCard { padding: 26px 22px; }
+}
+
+@media (max-width: 480px) {
+  .beliefs { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .hero { padding-inline: 17px; }
+  .content { width: calc(100% - 28px); }
+  .intro p, .valueCard p, .missionList li { font-size: .94rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
