@@ -14,9 +14,22 @@
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow:hidden;
   padding: clamp(40px, 7vw, 72px) 24px;
   text-align: center;
   background: linear-gradient(120deg, #fff0f3, #f4ecfc);
+}
+.heroDecoration {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  bottom: -80px;
+  color: rgba(227, 127, 141, .16);
+  font-family: Georgia, serif;
+  font-size: clamp(180px, 30vw, 360px);
+  line-height: 1;
 }
 .eyebrow { color: var(--rose); font-size: .74rem; font-weight: 700; letter-spacing: .16em; }
 .hero h1 { margin: 12px 0; color: var(--cocoa); font-size: clamp(1.9rem, 5vw, 3.1rem); font-weight: 700; line-height: 1.1; }
@@ -68,12 +81,9 @@
 .field input[aria-invalid="true"] { border-color: #b3261e; }
 .error { display: block; margin-top: 6px; color: #b3261e; font-size: .8rem; font-weight: 600; }
 
-.agree { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; color: var(--soft); font-size: .88rem; font-weight: 500; line-height: 1.5; }
-.agree input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cocoa); }
-.agree a, .note a, .policy a { color: var(--cocoa); font-weight: 700; text-decoration: underline; }
-
 .submit {
   display: flex;
+  margin-top: 4px;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -112,28 +122,12 @@
 .note p:last-child { margin-bottom: 0; }
 .thanks { margin: 22px 0 0; color: var(--cocoa); font-weight: 700; line-height: 1.7; }
 
-/* Policy */
-.page { scroll-behavior: smooth; }
-.policy {
-  width: min(1100px, calc(100% - 48px));
-  margin: 0 auto clamp(48px, 7vw, 80px);
-  padding: clamp(24px, 4vw, 40px);
-  scroll-margin-top: 20px;
-  background: var(--blush);
-  border: 1px solid var(--line);
-  border-radius: 26px;
-}
-.policy h2 { margin: 0 0 16px; color: var(--cocoa); font-size: clamp(1.4rem, 3vw, 1.8rem); }
-.policy ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.policy li { position: relative; padding-left: 28px; color: var(--soft); font-weight: 500; line-height: 1.7; }
-.policy li::before { content: "♥"; position: absolute; left: 0; color: var(--rose); }
-
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .formCard { position: static; }
 }
 @media (max-width: 480px) {
-  .layout, .policy { width: calc(100% - 28px); }
+  .layout { width: calc(100% - 28px); }
   .note { flex-direction: column; gap: 12px; padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {

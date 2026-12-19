@@ -59,6 +59,7 @@ export default function Reviews() {
         <span className={styles.eyebrow}>CUSTOMER LOVE</span>
         <h1>What Our Customers Say</h1>
         <p>We love our customers &amp; they love us</p>
+        <span className={styles.heroDecoration} aria-hidden="true">♡</span>
       </header>
 
       <section className={styles.reviewsSection} aria-label="Customer reviews">

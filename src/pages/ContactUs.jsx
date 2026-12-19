@@ -50,6 +50,7 @@ const mapSrc = GOOGLE_MAPS_IFRAME_URL;
         <p className={styles.eyebrow}>WE'RE HERE TO HELP</p>
         <h1>Contact Us</h1>
         <p>Have a question, feedback, or concern? We'd love to hear from you.</p>
+        <span className={styles.heroDecoration} aria-hidden="true">♡</span>
       </header>
 
       <main className={styles.container}>

@@ -4,23 +4,6 @@ import styles from "./ReturnExchange.module.css";
 // Your WhatsApp Business number: country code + number, digits only (no + or spaces).
 const WHATSAPP_NUMBER = "919526591498";
 
-const REASONS = [
-  "Size does not fit",
-  "Wrong item received",
-  "Damaged or defective item",
-  "Colour or design is different",
-  "Other",
-];
-
-// DRAFT policy points: edit every line (and replace [X]) so it matches your real policy.
-const POLICY = [
-  "Return requests must be made within 7 days of delivery.",
-  "Items must be unused, unwashed and in their original condition with tags and packaging.",
-  "Please share clear photos of the item on WhatsApp, and of the packaging if it arrived damaged.",
-  "Once we approve your request, we will share the pickup or return shipping details with you.",
-  "Some items may not be eligible for return. Eligibility is confirmed when we review your request.",
-];
-
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isMobile = (v) => v.replace(/\D/g, "").length >= 10 && /^[\d\s+\-()]+$/.test(v);
 
@@ -28,12 +11,10 @@ export default function ReturnExchange() {
   const [orderNumber, setOrderNumber] = useState("");
   const [contact, setContact] = useState("");
   const [reason, setReason] = useState("");
-  const [details, setDetails] = useState("");
-  const [agreed, setAgreed] = useState(false);
 
   const contactValue = contact.trim();
   const contactOk = isEmail(contactValue) || isMobile(contactValue);
-  const canSend = orderNumber.trim() && contactOk && reason && agreed;
+  const canSend = orderNumber.trim() && contactOk && reason.trim();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -44,8 +25,7 @@ export default function ReturnExchange() {
       "",
       `Order number: ${orderNumber.trim()}`,
       `Email / Mobile: ${contactValue}`,
-      `Reason: ${reason}`,
-      details.trim() ? `Details: ${details.trim()}` : null,
+      `Reason: ${reason.trim()}`,
       "",
       "I will attach photos of the item here.",
     ].filter((line) => line !== null);
@@ -58,11 +38,12 @@ export default function ReturnExchange() {
     <main className={styles.page}>
       <section className={styles.hero}>
         <span className={styles.eyebrow}>WE'RE HERE TO HELP</span>
-        <h1>Return Policy &amp; Request</h1>
+        <h1>Return Request</h1>
         <p>
-          Need to return an item? Read our policy below, then send your request straight to us
-          on WhatsApp in a few simple steps.
+          Need to return an item? Send your request straight to us on WhatsApp in a few simple
+          steps.
         </p>
+        <span className={styles.heroDecoration} aria-hidden="true">♡</span>
       </section>
 
       <div className={styles.layout}>
@@ -99,30 +80,13 @@ export default function ReturnExchange() {
 
           <label className={styles.field}>
             <span>Reason for return</span>
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="">Select a reason</option>
-              {REASONS.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className={styles.field}>
-            <span>Anything else? (optional)</span>
             <textarea
-              rows={3}
+              rows={4}
               maxLength={500}
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder="Item name, size, or other details"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Please tell us why you want to return the item, and which item it is"
             />
-          </label>
-
-          <label className={styles.agree}>
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>
-              I have read the <a href="#policy">Return Policy</a> below.
-            </span>
           </label>
 
           <button type="submit" className={styles.submit} disabled={!canSend}>
@@ -150,33 +114,12 @@ export default function ReturnExchange() {
             </div>
           </article>
 
-          <article className={styles.note}>
-            <div className={styles.noteIcon} aria-hidden="true">📖</div>
-            <div>
-              <h3>Before You Proceed</h3>
-              <p>
-                Please take a moment to read the <a href="#policy">Return Policy</a> on this page to
-                understand the eligibility criteria, terms and conditions.
-              </p>
-            </div>
-          </article>
-
           <p className={styles.thanks}>
             Thank you for shopping with Capybara Baby Care. We truly appreciate your trust and
             support! ❤️
           </p>
         </aside>
       </div>
-
-      {/* Policy */}
-      <section id="policy" className={styles.policy}>
-        <h2>Return Policy</h2>
-        <ul>
-          {POLICY.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </section>
     </main>
   );
 }

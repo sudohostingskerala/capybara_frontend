@@ -13,9 +13,15 @@
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   padding: clamp(3.25rem, 7vw, 6rem) 1.25rem;
   text-align: center;
-  background: linear-gradient(135deg, #fff0e9, #fbe4df 55%, #fff7f2);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.75), transparent 25%),
+    radial-gradient(circle at 85% 85%, rgba(255,255,255,.65), transparent 24%),
+    linear-gradient(120deg, #fff0f3, #f4ecfc);
 }
 .eyebrow, .sectionLabel {
   margin: 0 0 .7rem;
@@ -35,6 +41,16 @@
   color: var(--contact-muted);
   font-size: clamp(.95rem, 2vw, 1.08rem);
   line-height: 1.7;
+}
+.heroDecoration {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  bottom: -80px;
+  color: rgba(227, 127, 141, .16);
+  font-family: Georgia, serif;
+  font-size: clamp(180px, 30vw, 360px);
+  line-height: 1;
 }
 .container {
   width: min(100% - 2.5rem, 1040px);

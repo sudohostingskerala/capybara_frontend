@@ -5,44 +5,77 @@
   --reviews-muted: var(--text-secondary, #8c7b72);
   --reviews-border: var(--border, #f0e4dd);
 
+  --cocoa: #6b3a2c;
+  --soft: #80665e;
+  --rose: #e37f8d;
+
   width: 100%;
   min-height: 60vh;
-  padding: clamp(3.5rem, 7vw, 5.5rem) 1.25rem 4rem;
+  padding: 0 0 4rem;
+  overflow: hidden;
   background: #f6ede6;
   color: var(--reviews-text);
+  font-family: "Quicksand", "Nunito", system-ui, sans-serif;
 }
 
 .header {
-  max-width: 760px;
-  margin: 0 auto clamp(2rem, 4vw, 3rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(250px, 31vw, 390px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: clamp(48px, 8vw, 94px) 24px;
+  overflow: hidden;
   text-align: center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.75), transparent 25%),
+    radial-gradient(circle at 85% 85%, rgba(255,255,255,.65), transparent 24%),
+    linear-gradient(120deg, #fff0f3, #f4ecfc);
 }
 
 .eyebrow {
   display: inline-block;
-  margin-bottom: 0.75rem;
-  color: var(--reviews-accent);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  color: var(--rose);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
 }
 
 .header h1 {
-  margin: 0;
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  line-height: 1.15;
-  font-weight: 750;
+  max-width: 850px;
+  margin: 14px 0 12px;
+  color: var(--cocoa);
+  font-size: clamp(2rem, 5vw, 3.65rem);
+  font-weight: 700;
+  line-height: 1.08;
 }
 
 .header > p {
-  margin: 0.85rem 0 0;
-  color: var(--reviews-muted);
-  font-size: clamp(1rem, 2vw, 1.15rem);
-  line-height: 1.6;
+  max-width: 600px;
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(.98rem, 1.7vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.heroDecoration {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  bottom: -80px;
+  color: rgba(227, 127, 141, .16);
+  font-family: Georgia, serif;
+  font-size: clamp(180px, 30vw, 360px);
+  line-height: 1;
 }
 
 .reviewsSection {
-  width: min(100%, 1440px);
+  width: min(calc(100% - 2.5rem), 1440px);
   margin: 0 auto;
 }
 
@@ -129,6 +162,7 @@
   text-align: center;
   font-size: 0.98rem;
   line-height: 1.6;
+  padding-inline: 1.25rem;
 }
 
 @media (max-width: 900px) {
@@ -139,7 +173,11 @@
 
 @media (max-width: 620px) {
   .page {
-    padding: 3rem 1rem;
+    padding: 0 0 3rem;
+  }
+
+  .reviewsSection {
+    width: calc(100% - 2rem);
   }
 
   .reviewGrid {
