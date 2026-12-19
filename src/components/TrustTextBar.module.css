@@ -1,38 +1,29 @@
+/* Clean premium trust bar: quiet ivory ribbon, hairline borders,
+   small-caps style text, rose icons, diamond separators, soft edge fade.
+   Works with your current TrustTextBar.jsx, no JSX change needed. */
 .bar {
-  --blush: #fff0f3;
-  --cocoa: #2e160f;
-  --rose: #fb6176;
+  --cocoa: #5a3226;
+  --rose: #e37f8d;
+  --line: #f1dcdf;
   position: relative;
-  z-index: 1; /* lets the scalloped edge sit over the hero banner */
+  z-index: 1;
   width: 100%;
-  background: var(--blush);
-  border-top: 1px solid #f6cdd5;
-  color: var(--cocoa);
-  filter: drop-shadow(0 6px 8px rgba(238, 98, 121, 0.825));
-}
-
-.bar::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: radial-gradient(circle at 8px 0, var(--blush) 8px, transparent 8.5px)
-    0 0 / 16px 8px repeat-x;
-  pointer-events: none;
-}
-
-.viewport {
-  display: flex;
-  align-items: center;
-  height: 53px;
   overflow: hidden;
+  background: linear-gradient(180deg, #fffdfc 0%, #fff6f7 100%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--cocoa);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
+
+.viewport { display: block; }
 
 .track {
   display: flex;
+  align-items: center;
   width: max-content;
+  height: 46px;
 }
 
 .track.scrolling {
@@ -50,66 +41,55 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
-  font-size: 0.975rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding:0.5rem;
+  gap: 9px;
+  padding: 0 1.4rem 0 0;
   font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.badge {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--tint);
+/* diamond separator after every message */
+.item::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin-left: 1.4rem;
+  background: var(--rose);
+  opacity: 0.7;
+  transform: rotate(45deg);
+  flex-shrink: 0;
 }
 
 .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.divider {
-  width: 12px;
-  height: 12px;
-  margin: 0 28px 0 18px;
+  width: 15px;
+  height: 15px;
   color: var(--rose);
+  flex-shrink: 0;
 }
 
 @keyframes trustMarquee {
   to { transform: translateX(var(--marquee-distance)); }
 }
 
-/* Pause on hover, only on devices that have a real pointer */
 @media (hover: hover) {
   .bar:hover .track { animation-play-state: paused; }
 }
 
 @media (max-width: 640px) {
-  .viewport { height: 43px; }
-  .item { gap: 8px; font-size: 0.95rem; }
-  .badge { width: 24px; height: 24px; }
+  .track { height: 40px; }
+  .item { font-size: 0.7rem; letter-spacing: 0.1em; gap: 7px; padding-right: 1rem; }
+  .item::after { margin-left: 1rem; }
   .icon { width: 13px; height: 13px; }
-  .divider { width: 10px; height: 10px; margin: 0 18px 0 10px; }
 }
 
-/* No motion: show each message once, centred and wrapped */
 @media (prefers-reduced-motion: reduce) {
-  .viewport { height: auto; min-height: 53px; }
+  .bar { -webkit-mask-image: none; mask-image: none; }
   .track,
-  .track.scrolling { width: 100%; animation: none; }
-  .group { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; row-gap: 8px; padding: 8px 0; white-space: normal; }
+  .track.scrolling { width: 100%; height: auto; min-height: 46px; animation: none; }
+  .group { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; row-gap: 8px; padding: 10px 0; white-space: normal; }
   .group[aria-hidden='true'] { display: none; }
+  .item { flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 0 12px; }
+  .item::after { display: none; }
 }
-
-/* Long admin-entered messages wrap instead of being cut off when motion is off */
-@media (prefers-reduced-motion: reduce) {
-  .item { flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 0 8px; }
-}
-
-/* Keep the badge and heart their full size next to long text */
-.badge,
-.divider { flex-shrink: 0; }
