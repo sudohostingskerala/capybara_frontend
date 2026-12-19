@@ -1,6 +1,10 @@
 .home {
   width: 100%;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255,255,255,.8), transparent 24%),
+    radial-gradient(circle at 90% 90%, rgba(255,255,255,.65), transparent 25%),
+    #fff2ed;
 }
 
 /* =========================================================
