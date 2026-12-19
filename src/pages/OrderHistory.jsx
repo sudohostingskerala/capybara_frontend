@@ -26,6 +26,12 @@ async function loadImage(name) {
   return imageCache.get(name);
 }
 
+const itemSummary = (items = []) => {
+  if (!items.length) return null;
+  const more = items.length - 1;
+  return more > 0 ? `${items[0].product_name} +${more} more` : items[0].product_name;
+};
+
 function OrderThumbs({ items = [], images = {} }) {
   if (!items.length) return null;
   const shown = items.slice(0, 3);
@@ -114,7 +120,12 @@ export default function OrderHistory() {
                 <td className={styles['col-order']}>
                   <div className={styles['order-cell']}>
                     <OrderThumbs items={orderItems[order.id]} images={images} />
-                    <div>#{order.order_number}</div>
+                    <div className={styles['order-info']}>
+                      <div>#{order.order_number}</div>
+                      {itemSummary(orderItems[order.id]) && (
+                        <div className={styles['item-names']}>{itemSummary(orderItems[order.id])}</div>
+                      )}
+                    </div>
                   </div>
                 </td>
                 <td className={styles['col-date']}>{new Date(order.created_at).toLocaleDateString()}</td>
@@ -141,6 +152,9 @@ export default function OrderHistory() {
               <span className={`badge ${STATUS_STYLES[order.status] || 'badge-orange'}`}>{order.status}</span>
             </div>
             <OrderThumbs items={orderItems[order.id]} images={images} />
+            {itemSummary(orderItems[order.id]) && (
+              <p className={styles['card-items']}>{itemSummary(orderItems[order.id])}</p>
+            )}
             <div className={styles['card-mid']}>
               <span className={styles['card-date']}>{new Date(order.created_at).toLocaleDateString()}</span>
               <span className={styles['card-total']}>₹{parseFloat(order.total_amount).toLocaleString()}</span>

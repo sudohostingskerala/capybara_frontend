@@ -141,6 +141,19 @@
 }
 .thumb-more { background: #f3ecfc; color: var(--cocoa); font-size: 0.8rem; }
 
+.order-info { min-width: 0; }
+.item-names {
+  margin-top: 3px;
+  max-width: 240px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-items { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--soft); line-height: 1.4; }
+
 @media (max-width: 768px) {
   .thumb { width: 54px; height: 54px; }
   .table-wrap { display: none; }
