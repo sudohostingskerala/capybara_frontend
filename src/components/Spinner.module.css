@@ -1,26 +1,119 @@
+/* Premium loader: a beating heart inside a soft gradient ring, in the blush & cocoa theme */
+.spinnerWrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+}
+
 .spinner {
-  display: inline-block;
-  width: 36px;
-  height: 36px;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  --size: 64px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
 }
 
 .spinnerLg {
-  width: 48px;
-  height: 48px;
-  border-width: 4px;
+  --size: 92px;
+}
+
+/* soft pulsing halo */
+.glow {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(227, 127, 141, 0.28), transparent 68%);
+  animation: glow 1.6s ease-in-out infinite;
+}
+
+/* rotating gradient ring */
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(244, 213, 219, 0.2), #e2d8f6 25%, #f4a6b3 55%, #e37f8d 80%, rgba(244, 213, 219, 0.2));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: spin 1.4s linear infinite;
+}
+
+.spinnerLg .ring {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+
+/* small bead travelling around the ring */
+.orbit {
+  position: absolute;
+  inset: 0;
+  animation: spin 1.4s linear infinite;
+}
+
+.orbit i {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #6b3a2c;
+  box-shadow: 0 0 0 3px rgba(107, 58, 44, 0.12);
+}
+
+.heart {
+  position: relative;
+  width: 42%;
+  height: 42%;
+  filter: drop-shadow(0 3px 6px rgba(227, 127, 141, 0.45));
+  animation: beat 1.4s ease-in-out infinite;
+}
+
+.text {
+  margin: 18px 0 0;
+  color: #80665e;
+  font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: fade 1.6s ease-in-out infinite;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-.spinnerWrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 60px 20px;
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(0.96); }
+  45% { transform: scale(1.1); }
+  60% { transform: scale(1); }
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes fade {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring, .orbit { animation-duration: 4s; }
+  .heart, .glow, .text { animation: none; }
 }
