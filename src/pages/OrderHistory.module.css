@@ -117,7 +117,32 @@
 .card-bottom { display: flex; }
 .order-card .card-view-btn { width: 100%; box-sizing: border-box; padding: 11px; font-size: 0.85rem; }
 
+/* Product thumbnails */
+.order-cell { display: flex; align-items: center; gap: 12px; }
+.thumbs { display: flex; align-items: center; }
+.thumb {
+  width: 46px;
+  height: 46px;
+  margin-left: -12px;
+  border-radius: 14px;
+  border: 2px solid #fff;
+  object-fit: cover;
+  background: var(--blush);
+  box-shadow: 0 3px 8px rgba(107, 58, 44, 0.12);
+}
+.thumbs > .thumb:first-child { margin-left: 0; }
+.thumb-empty,
+.thumb-more {
+  display: grid;
+  place-items: center;
+  color: #e37f8d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.thumb-more { background: #f3ecfc; color: var(--cocoa); font-size: 0.8rem; }
+
 @media (max-width: 768px) {
+  .thumb { width: 54px; height: 54px; }
   .table-wrap { display: none; }
   .card-list { display: flex; }
   .header { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; }
