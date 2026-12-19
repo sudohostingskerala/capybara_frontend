@@ -14,6 +14,10 @@ import { getProducts } from '../services/productService';
 const TIMELINE = ['PENDING', 'CONFIRMED', 'PACKED', 'SHIPPED', 'DELIVERED'];
 const TIMELINE_LABELS = { PENDING: 'Order Placed', CONFIRMED: 'Confirmed', PACKED: 'Packed', SHIPPED: 'Shipped', DELIVERED: 'Delivered' };
 
+const pickImage = (p) =>
+  p?.image || p?.thumbnail || p?.primary_image ||
+  p?.images?.[0]?.image || p?.images?.[0]?.url || null;
+
 export default function OrderDetails() {
   const { id } = useParams();
   const guestRoute = useMatch('/guest-order/:id');
@@ -42,28 +46,36 @@ export default function OrderDetails() {
       .finally(() => setLoading(false));
   }, [id, guestMode, guestAccess?.token, guestAccess?.orderId, isGuestRoute]);
 
-  // debug
-    const [productIds, setProductIds] = useState({});
+  const [productIds, setProductIds] = useState({});       // name -> id (for reviews)
+  const [productImages, setProductImages] = useState({});   // name -> image url
 
-  // find each product's ID from its name
+  // find each product's ID and image from its name
   useEffect(() => {
-    if (guestMode || order?.status !== 'DELIVERED') return;
+    if (!order?.items?.length) return undefined;
     let active = true;
-    const names = [...new Set(order.items?.map((item) => item.product_name))];
+    const names = [...new Set(order.items.map((item) => item.product_name))];
 
     Promise.all(
       names.map(async (name) => {
-        const res = await getProducts({ search: name, page_size: 100 });
-        const matches = (res.results || res || []).filter((p) => p.name === name);
-        return [name, matches.length === 1 ? matches[0].id : null];
+        try {
+          const res = await getProducts({ search: name, page_size: 100 });
+          const matches = (res.results || res || []).filter((p) => p.name === name);
+          return [name, {
+            id: matches.length === 1 ? matches[0].id : null,
+            image: pickImage(matches[0]),
+          }];
+        } catch {
+          return [name, { id: null, image: null }];
+        }
       }),
-    )
-      .then((entries) => active && setProductIds(Object.fromEntries(entries)))
-      .catch((err) => console.error('Product lookup failed', err));
+    ).then((entries) => {
+      if (!active) return;
+      setProductIds(Object.fromEntries(entries.map(([n, v]) => [n, v.id])));
+      setProductImages(Object.fromEntries(entries.map(([n, v]) => [n, v.image])));
+    });
 
     return () => { active = false; };
-  }, [order, guestMode]);
-  // end
+  }, [order]);
 
   if (loading) return <Spinner />;
 
@@ -124,19 +136,17 @@ export default function OrderDetails() {
           {/* Items */}
           <div className={styles.card}>
             <h3>Items Purchased ({order.items?.length || 0})</h3>
-            {/* {order.items?.map((item, i) => (
-              <div key={i} className={styles['item-row']}>
-                <div className={styles['item-info']}>
-                  <p>{item.product_name}</p>
-                  <span className={styles['item-meta']}>Color: {item.color} • Size: {item.size}</span>
-                  <span className={styles['item-meta']}>Qty: {item.quantity}</span>
-                </div>
-                <span className={styles['item-price']}>₹{parseFloat(item.subtotal).toLocaleString()}</span>
-              </div>
-            ))} */}
             {order.items?.map((item, i) => (
   <div key={i}>
-    <div className={styles['item-row']}>
+    <div className={`${styles['item-row']} ${productImages[item.product_name] ? styles['has-image'] : ''}`}>
+      {productImages[item.product_name] && (
+        <img
+          src={productImages[item.product_name]}
+          alt={item.product_name}
+          className={styles['item-img']}
+          loading="lazy"
+        />
+      )}
       <div className={styles['item-info']}>
         <p>{item.product_name}</p>
         <span className={styles['item-meta']}>Color: {item.color} • Size: {item.size}</span>

@@ -78,6 +78,16 @@
   color: var(--rose);
   font-size: 1.2rem;
 }
+.item-row.has-image::before { display: none; }
+.item-img {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--blush);
+}
 .item-info { flex: 1; min-width: 0; }
 .item-info p { margin-bottom: 4px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .item-meta { display: block; font-size: .8rem; font-weight: 600; line-height: 1.6; color: var(--muted); }
@@ -145,5 +155,6 @@
   .info-grid, .sidebar { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .item-row { align-items: flex-start; gap: 10px; }
   .item-row::before { flex-basis: 36px; height: 36px; font-size: 1rem; border-radius: 11px; }
+  .item-img { flex-basis: 48px; width: 48px; height: 48px; border-radius: 11px; }
   .item-price { font-size: .9rem; }
 }
