@@ -471,7 +471,7 @@ const handleTouchEnd = (e) => {
               <div className={styles["pd-option"]}>
                 <label>
                   Size: <strong>{selectedSize || "Select"} </strong>
-                  <SizeChart />
+                  <SizeChart slug={slug} />
                 </label>
                 <label>
                 </label>

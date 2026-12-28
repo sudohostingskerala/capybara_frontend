@@ -10,6 +10,14 @@ export const getProductBySlug = async (slug) => {
   return data;
 };
 
+export const getResolvedSizeChart = async (slug, signal) => {
+  const { data } = await api.get(
+    `/products/size-charts/resolved/${slug}/`,
+    { signal },
+  );
+  return data;
+};
+
 export const getFeaturedProducts = async () => {
   const { data } = await api.get('/products/featured/');
   return data;
