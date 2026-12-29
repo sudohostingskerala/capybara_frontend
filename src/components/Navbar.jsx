@@ -772,7 +772,10 @@ useEffect(() => {
               <Link to="/contact-us" onClick={closeMenus}>Contact Us</Link>
             </div>
 
-            <SocialLinks className={styles['mobile-social-links']} />
+            <div className={styles['mobile-social-section']}>
+              <div className={styles['mobile-social-heading']}>Follow Us</div>
+              <SocialLinks className={styles['mobile-social-links']} />
+            </div>
           </div>
 
         </nav>
