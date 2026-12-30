@@ -1,0 +1,61 @@
+.socialLinks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.socialLinks a {
+  display: inline-flex;
+  width: 25px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  color: #30221e;
+  text-decoration: none;
+  flex: 0 0 auto;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.socialLinks a:hover {
+  color: #c65368;
+  transform: translateY(-1px);
+}
+
+.socialLinks svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.socialLinks a:first-child svg,
+.socialLinks a:nth-child(3) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.socialLinks a:nth-child(3) .play {
+  fill: currentColor;
+  stroke: none;
+}
+
+.socialLinks .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (max-width: 480px) {
+  .socialLinks {
+    gap: 5px;
+  }
+
+  .socialLinks a {
+    width: 23px;
+  }
+
+  .socialLinks svg {
+    width: 19px;
+    height: 19px;
+  }
+}

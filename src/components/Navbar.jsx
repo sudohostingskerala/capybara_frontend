@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import styles from './Navbar.module.css';
 import { getCategories } from '../services/categoryService';
+import SocialLinks from './SocialLinks';
 
 
 export default function Navbar() {
@@ -12,6 +13,7 @@ export default function Navbar() {
   const { isAuthenticated } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -27,6 +29,10 @@ export default function Navbar() {
   const [collections, setCollections] = useState([]);
 
   const navigate = useNavigate();
+
+  useLayoutEffect(() => {
+    if (menuOpen && menuRef.current) menuRef.current.scrollTop = 0;
+  }, [menuOpen]);
 
   useEffect(() => {
   const fetchCollections = async () => {
@@ -180,6 +186,7 @@ useEffect(() => {
     <header
       className={`
         ${styles.navbar}
+        ${menuOpen ? styles['menu-open'] : ''}
         ${
           navbarVisible
             ? styles.navbarVisible
@@ -280,19 +287,7 @@ useEffect(() => {
         </div>
 
 
-        <div
-          className={
-            styles['social-links']
-          }
-        >
-
-          <span>◎</span>
-          <span>f</span>
-          <span>▶</span>
-          <span>𝕏</span>
-          <span>p</span>
-
-        </div>
+        <SocialLinks className={styles['social-links']} />
 
       </div>
 
@@ -513,7 +508,17 @@ useEffect(() => {
         }
       >
 
+        <button
+          type="button"
+          className={`${styles['menu-backdrop']} ${menuOpen ? styles.open : ''}`}
+          aria-label="Close navigation menu"
+          aria-hidden={!menuOpen}
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={closeMenus}
+        />
+
         <nav
+          ref={menuRef}
           className={`
             ${styles['navbar-links']}
             ${
@@ -523,6 +528,22 @@ useEffect(() => {
             }
           `}
         >
+
+          <div className={styles['mobile-menu-heading']}>
+            <span>EXPLORE</span>
+            <strong>Capybara</strong>
+            <small>Little things, big joy.</small>
+            <button
+              type="button"
+              className={styles['mobile-menu-close']}
+              aria-label="Close menu"
+              onClick={closeMenus}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
 
           <Link
             to="/"
@@ -727,6 +748,35 @@ useEffect(() => {
           >
             About
           </Link>
+
+          <div className={styles['mobile-menu-extras']}>
+            <Link
+              to={isAuthenticated ? '/account' : '/login'}
+              className={styles['mobile-login']}
+              onClick={closeMenus}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              {isAuthenticated ? 'My Account' : 'Log In'}
+            </Link>
+
+            <div className={styles['mobile-utility-links']}>
+              <Link to="" onClick={closeMenus}>Exchange Orders</Link>
+              <Link to="/shipping-policy" onClick={closeMenus}>Shipping Charges</Link>
+              <Link to="/ReturnExchange" onClick={closeMenus}>Exchange &amp; Cancellation</Link>
+              <Link to="/Reviews" onClick={closeMenus}>Review</Link>
+              <Link to="/BrandStory" onClick={closeMenus}>Brand Story</Link>
+              <Link to="" onClick={closeMenus}>FAQs</Link>
+              <Link to="/contact-us" onClick={closeMenus}>Contact Us</Link>
+            </div>
+
+            <div className={styles['mobile-social-section']}>
+              <div className={styles['mobile-social-heading']}>Follow Us</div>
+              <SocialLinks className={styles['mobile-social-links']} />
+            </div>
+          </div>
 
         </nav>
 
