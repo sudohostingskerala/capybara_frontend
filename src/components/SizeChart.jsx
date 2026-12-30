@@ -2,56 +2,58 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./SizeChart.module.css";
 import Spinner from "./Spinner";
 import { getResolvedSizeChart } from "../services/productService";
-import { buildChartMatrix, formatCellValue } from "../utils/sizeChart";
+
+// Image-based size chart modal. The previous matrix rendering
+// (utils/sizeChart.js buildChartMatrix) is dormant legacy code and is
+// no longer imported by this active UI.
 
 const SizeChart = ({ slug }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [status, setStatus] = useState("idle"); // idle | loading | success | error
-    const [matrix, setMatrix] = useState(null);
-    const [hasChart, setHasChart] = useState(false);
+    const [chart, setChart] = useState(null);
     const [retryCount, setRetryCount] = useState(0);
 
     // Cache per slug so reopening the modal does not refetch, and a
     // monotonically increasing request token plus AbortController make
     // sure a slow response for a previous product can never overwrite
     // the chart for the product now being displayed.
-    const cacheRef = useRef({ slug: null, matrix: null, hasChart: false });
+    const cacheRef = useRef({ slug: null, chart: null });
     const requestRef = useRef(0);
+    const controllerRef = useRef(null);
 
-    // Switching products clears any previous chart immediately.
+    // Abort any in-flight request and clear the previous chart when
+    // switching products. (Aborting from the fetch effect cleanup
+    // would cancel the request as soon as status flips to "loading".)
     useEffect(() => {
         requestRef.current += 1;
-        cacheRef.current = { slug: null, matrix: null, hasChart: false };
-        setMatrix(null);
-        setHasChart(false);
+        controllerRef.current?.abort();
+        cacheRef.current = { slug: null, chart: null };
+        setChart(null);
         setStatus("idle");
     }, [slug]);
+
+    useEffect(() => {
+        return () => controllerRef.current?.abort();
+    }, []);
 
     const loadChart = useCallback(async (signal) => {
         if (!slug) return;
         if (cacheRef.current.slug === slug) {
-            setMatrix(cacheRef.current.matrix);
-            setHasChart(cacheRef.current.hasChart);
+            setChart(cacheRef.current.chart);
             setStatus("success");
             return;
         }
 
         const requestId = ++requestRef.current;
         setStatus("loading");
-        setMatrix(null);
-        setHasChart(false);
+        setChart(null);
 
         try {
             const data = await getResolvedSizeChart(slug, signal);
             if (requestRef.current !== requestId) return;
-            const resolved = buildChartMatrix(data);
-            cacheRef.current = {
-                slug,
-                matrix: resolved,
-                hasChart: Boolean(resolved),
-            };
-            setMatrix(resolved);
-            setHasChart(Boolean(resolved));
+            const resolvedChart = data?.chart || null;
+            cacheRef.current = { slug, chart: resolvedChart };
+            setChart(resolvedChart);
             setStatus("success");
         } catch (error) {
             if (error?.code === "ERR_CANCELED" || error?.name === "CanceledError") {
@@ -65,12 +67,12 @@ const SizeChart = ({ slug }) => {
     useEffect(() => {
         if (!isOpen || status !== "idle") return;
         const controller = new AbortController();
+        controllerRef.current = controller;
         loadChart(controller.signal);
-        return () => controller.abort();
     }, [isOpen, slug, retryCount, status, loadChart]);
 
     const handleRetry = () => {
-        cacheRef.current = { slug: null, matrix: null, hasChart: false };
+        cacheRef.current = { slug: null, chart: null };
         setStatus("idle");
         setRetryCount((count) => count + 1);
     };
@@ -122,56 +124,28 @@ const SizeChart = ({ slug }) => {
                             </div>
                         )}
 
-                        {status === "success" && !hasChart && (
+                        {status === "success" && !chart && (
                             <p className={styles.stateBox}>
                                 No size chart available for this product.
                             </p>
                         )}
 
-                        {status === "success" && hasChart && matrix && (
+                        {status === "success" && chart && (
                             <div className={styles.content}>
-                                <h2 className={styles.title}>{matrix.name}</h2>
-                                {matrix.description && (
-                                    <p className={styles.description}>{matrix.description}</p>
+                                {chart.name && (
+                                    <h2 className={styles.title}>{chart.name}</h2>
                                 )}
-                                <div className={styles.tableWrap}>
-                                    <table className={styles.table}>
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Size</th>
-                                                {matrix.columns.map((column) => (
-                                                    <th key={column.id} scope="col">
-                                                        {column.label}
-                                                        {column.unit && (
-                                                            <span className={styles.unit}>
-                                                                {" "}({column.unit})
-                                                            </span>
-                                                        )}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {matrix.rows.map((row) => (
-                                                <tr key={row.id}>
-                                                    <th scope="row">
-                                                        {row.size_label}
-                                                        {row.age_range && (
-                                                            <span className={styles.unit}>
-                                                                {" "}({row.age_range})
-                                                            </span>
-                                                        )}
-                                                    </th>
-                                                    {matrix.columns.map((column) => (
-                                                        <td key={column.id}>
-                                                            {formatCellValue(matrix.grid[row.id]?.[column.id])}
-                                                        </td>
-                                                    ))}
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                {chart.image ? (
+                                    <img
+                                        className={styles.chartImage}
+                                        src={chart.image}
+                                        alt={chart.name || "Size chart"}
+                                    />
+                                ) : (
+                                    <p className={styles.stateBox}>
+                                        Size chart image not available for this chart.
+                                    </p>
+                                )}
                             </div>
                         )}
 
